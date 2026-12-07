@@ -65,7 +65,10 @@ func getActive(w http.ResponseWriter, req *http.Request) {
 		//fmt.Fprintf(w, "Name: %s\nLast Seen: %s\nConnected to control? : %t\n\n", devices.Devices[i].Name, devices.Devices[i].LastSeen, devices.Devices[i].ConnectedToControl)
 	}
 	deviceTemplate := template.Must(template.ParseFiles("templates/device.html"))
-	deviceTemplate.Execute(w, devices)
+	err = deviceTemplate.Execute(w, devices)
+	if err != nil {
+		fmt.Printf("Error running template: %s\n", err)
+	}
 }
 func main() {
 	if len(tailnetID) == 0 {
@@ -77,6 +80,8 @@ func main() {
 		os.Exit(1)
 	}
 	http.HandleFunc("/getactive", getActive)
-
+	http.HandleFunc("/static/styles.css", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFile(w, r, "./web/styles.css")
+	})
 	http.ListenAndServe("localhost:8080", nil)
 }
