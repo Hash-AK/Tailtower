@@ -1,0 +1,26 @@
+<!doctype html>
+<head>
+    <meta charset='utf-8'>
+    <title>Devices list - Tailtower</title>
+</head>
+<body>
+    <header>
+        <h1>Devices on the TailNet</h1>
+    </header>
+    <main>
+        <table>
+            <tr>
+                <th>Hostname</th>
+                <th>OS</th>
+                <th>Last Seen</th>
+            </tr>
+        {{range .Devices}}
+        <tr>
+            <td>{{.Hostname}}</td>
+            <td>{{.OS}}</td>
+            <td>{{.LastSeen}}</td>
+        </tr>
+        {{end}}
+        </table>
+    </main>
+</body>

@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"html/template"
 	"net/http"
 	"os"
 )
@@ -54,17 +55,28 @@ func getActive(w http.ResponseWriter, req *http.Request) {
 	if err != nil {
 		fmt.Printf("Error making request: %s\n", err)
 	}
-	fmt.Fprintf(w, "Status code: %d\n", response.StatusCode)
+	//fmt.Fprintf(w, "Status code: %d\n", response.StatusCode)
 	var devices TailnetDevices
 	err = json.NewDecoder(response.Body).Decode(&devices)
 	if err != nil {
 		fmt.Printf("Error decoding JSON: %s\n", err)
 	}
 	for i := 0; i < len(devices.Devices); i++ {
-		fmt.Fprintf(w, "Name: %s\nLast Seen: %s\nConnected to control? : %t\n\n", devices.Devices[i].Name, devices.Devices[i].LastSeen, devices.Devices[i].ConnectedToControl)
+		//fmt.Fprintf(w, "Name: %s\nLast Seen: %s\nConnected to control? : %t\n\n", devices.Devices[i].Name, devices.Devices[i].LastSeen, devices.Devices[i].ConnectedToControl)
 	}
+	deviceTemplate := template.Must(template.ParseFiles("templates/device.html"))
+	deviceTemplate.Execute(w, devices)
 }
 func main() {
+	if len(tailnetID) == 0 {
+		fmt.Println("Tailnet ID empty, defaulting to '-'...")
+		tailnetID = "-"
+	}
+	if len(apiKey) == 0 {
+		fmt.Printf("Error, no API key was provided. Please provide one (tailscale cli is not yet supported).\nExciting now...\n")
+		os.Exit(1)
+	}
 	http.HandleFunc("/getactive", getActive)
+
 	http.ListenAndServe("localhost:8080", nil)
 }
