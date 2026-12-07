@@ -36,6 +36,11 @@ type Device struct {
 	BlocksIncomingConnections bool
 	EnabledRoutes             []string
 	AdvertisedRoutes          []string
+	ClientConnectivity        ClientConnectivity
+	Tags                      []string
+	TailnetLockError          string
+	TailnetLockKey            string
+	SSHEnabled                bool
 }
 type TailnetDevices struct {
 	Devices []Device
@@ -47,15 +52,17 @@ func getActive(w http.ResponseWriter, req *http.Request) {
 	GetRequest.Header.Set("Authorization", "Bearer "+apiKey)
 	response, err := http.DefaultClient.Do(GetRequest)
 	if err != nil {
-		fmt.Printf("error making request: %s\n", err)
+		fmt.Printf("Error making request: %s\n", err)
 	}
 	fmt.Fprintf(w, "Status code: %d\n", response.StatusCode)
-	//body, _ := io.ReadAll(response.Body)
-	//stringifiedBody := string(body)
 	var devices TailnetDevices
 	err = json.NewDecoder(response.Body).Decode(&devices)
-	//fmt.Fprintf(w, "%s\n", stringifiedBody)
-	fmt.Fprintf(w, "%s\n", devices.Devices[0].ClientVersion)
+	if err != nil {
+		fmt.Printf("Error decoding JSON: %s\n", err)
+	}
+	for i := 0; i < len(devices.Devices); i++ {
+		fmt.Fprintf(w, "Name: %s\nLast Seen: %s\nConnected to control? : %t\n\n", devices.Devices[i].Name, devices.Devices[i].LastSeen, devices.Devices[i].ConnectedToControl)
+	}
 }
 func main() {
 	http.HandleFunc("/getactive", getActive)
