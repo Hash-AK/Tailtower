@@ -1,3 +1,32 @@
-table,th,td {
+ :root {
+    --text:#cdd6f4;
+    --background: #1e1e2e;
+    --error: #f38ba8;
+    --warn: #f9e2af;
+    --ok: #a6e3a1;
+    --hover:#6c7086;
+ }
+th,td {
     border: 1px solid;
+    border-color:#11111b;
+}
+th {
+    background-color: #585b70;
+}
+html {
+    background-color: var(--background);
+    color: var(--text);
+}
+header {
+    justify-content: center;
+    text-align: center;
+    background-color: #9399b2;
+}
+
+.activity-badge{
+    color:var(--ok);
+    font-size: x-large;
+}
+.td-hostname:hover{
+    background-color: var(--hover);
 }

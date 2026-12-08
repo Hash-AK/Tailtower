@@ -17,9 +17,15 @@
             </tr>
         {{range .Devices}}
         <tr>
-            <td>{{.Hostname}}</td>
+            {{if .ConnectedToControl}}
+            <td class="td-hostname">{{.Hostname}} <span class="activity-badge">•</span></a></td>
+            <td>{{.OS}}</td>
+            <td>Right Now</td>
+            {{else}}
+            <td class="td-hostname">{{.Hostname}}</td>
             <td>{{.OS}}</td>
             <td>{{LocalTime .LastSeen}}</td>
+            {{end}}
         </tr>
         {{end}}
         </table>
