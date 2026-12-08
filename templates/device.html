@@ -14,17 +14,16 @@
                 <th>Hostname</th>
                 <th>OS</th>
                 <th>Last Seen (in local time)</th>
+                <th>IP (click to copy)</th>
+                <th>Expiry</th>
             </tr>
         {{range .Devices}}
         <tr>
-            {{if .ConnectedToControl}}
-            <td class="td-hostname">{{.Hostname}} <span class="activity-badge">•</span></a></td>
+            {{if .ConnectedToControl}} <td class="td-hostname">{{.Hostname}} <span class="activity-badge">•</span></a></td> {{else}}  <td class="td-hostname">{{.Hostname}}</td> {{end}}
             <td>{{.OS}}</td>
-            <td>Right Now</td>
-            {{else}}
-            <td class="td-hostname">{{.Hostname}}</td>
-            <td>{{.OS}}</td>
-            <td>{{LocalTime .LastSeen}}</td>
+            {{if .ConnectedToControl}} <td>Right Now</td> {{else}} <td title="{{LocalTime .LastSeen}}">{{formatTimePast .LastSeen}}</td> {{end}}
+            {{if .Addresses}}<td>{{index .Addresses 0}}</td> {{else}} <td>No address available</td> {{end}}
+            {{if .KeyExpiryDisabled}}<td class="td-keyExpiryDisabled">Never (disabled)</td> {{else}} <td>{{LocalTime .Expires}}</td>
             {{end}}
         </tr>
         {{end}}

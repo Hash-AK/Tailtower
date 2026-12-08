@@ -30,3 +30,6 @@ header {
 .td-hostname:hover{
     background-color: var(--hover);
 }
+.td-keyExpiryDisabled{
+    color:var(--ok);
+}

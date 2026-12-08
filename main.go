@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"html/template"
+	"math"
 	"net/http"
 	"os"
 	"time"
@@ -48,6 +49,25 @@ type TailnetDevices struct {
 	Devices []Device
 }
 
+func formatTimePast(timeString string) string {
+	if len(timeString) == 0 {
+		return ""
+	}
+	date, _ := time.Parse(time.RFC3339, timeString)
+	Duration := time.Since(date)
+	intervalsTableName := []string{"year", "month", "day", "hour", "minute"}
+	intervalsTableValue := []int{31536000, 2628000, 86400, 3600, 60}
+	for index, unitName := range intervalsTableName {
+		interval := int(math.Floor(Duration.Seconds() / float64(intervalsTableValue[index])))
+		if interval > 1 {
+			return fmt.Sprintf("%v %ss ago", interval, unitName)
+		} else if interval == 1 {
+			return fmt.Sprintf("%v %s ago", interval, unitName)
+		}
+	}
+	return "just now"
+}
+
 var deviceTemplate, _ = template.New("device.html").Funcs(template.FuncMap{"LocalTime": func(timeString string) string {
 	if len(timeString) == 0 {
 		return "Never connected"
@@ -57,7 +77,7 @@ var deviceTemplate, _ = template.New("device.html").Funcs(template.FuncMap{"Loca
 		return timeString // Deal with it
 	}
 	return localtime.Local().Format("Monday, 02 January 2006 15:04:05")
-}}).ParseFiles("templates/device.html")
+}, "formatTimePast": formatTimePast}).ParseFiles("templates/device.html")
 
 func getActive(w http.ResponseWriter, req *http.Request) {
 	listTailnetURL := "https://api.tailscale.com/api/v2/tailnet/" + tailnetID + "/devices"
@@ -73,10 +93,6 @@ func getActive(w http.ResponseWriter, req *http.Request) {
 	if err != nil {
 		fmt.Printf("Error decoding JSON: %s\n", err)
 	}
-	for i := 0; i < len(devices.Devices); i++ {
-		//fmt.Fprintf(w, "Name: %s\nLast Seen: %s\nConnected to control? : %t\n\n", devices.Devices[i].Name, devices.Devices[i].LastSeen, devices.Devices[i].ConnectedToControl)
-	}
-
 	err = deviceTemplate.Execute(w, devices)
 	if err != nil {
 		fmt.Printf("Error running template: %s\n", err)
