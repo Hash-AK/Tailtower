@@ -13,13 +13,13 @@
             <tr>
                 <th>Hostname</th>
                 <th>OS</th>
-                <th>Last Seen</th>
+                <th>Last Seen (in local time)</th>
             </tr>
         {{range .Devices}}
         <tr>
             <td>{{.Hostname}}</td>
             <td>{{.OS}}</td>
-            <td>{{.LastSeen}}</td>
+            <td>{{LocalTime .LastSeen}}</td>
         </tr>
         {{end}}
         </table>

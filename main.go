@@ -6,6 +6,7 @@ import (
 	"html/template"
 	"net/http"
 	"os"
+	"time"
 )
 
 var apiKey = os.Getenv("TAILSCALE_API_KEY")
@@ -26,7 +27,7 @@ type Device struct {
 	OS                        string
 	Created                   string
 	ConnectedToControl        bool
-	LastSeen                  string
+	LastSeen                  string //Date string in RFC 3339
 	KeyExpiryDisabled         bool
 	Expires                   string
 	Authorized                bool
@@ -64,7 +65,13 @@ func getActive(w http.ResponseWriter, req *http.Request) {
 	for i := 0; i < len(devices.Devices); i++ {
 		//fmt.Fprintf(w, "Name: %s\nLast Seen: %s\nConnected to control? : %t\n\n", devices.Devices[i].Name, devices.Devices[i].LastSeen, devices.Devices[i].ConnectedToControl)
 	}
-	deviceTemplate := template.Must(template.ParseFiles("templates/device.html"))
+	deviceTemplate, _ := template.New("device.html").Funcs(template.FuncMap{"LocalTime": func(timeString string) string {
+		localtime, err := time.Parse(time.RFC3339, timeString)
+		if err != nil {
+			return timeString
+		}
+		return localtime.Local().Format("Monday, 02 January 2006 15:04:05")
+	}}).ParseFiles("templates/device.html")
 	err = deviceTemplate.Execute(w, devices)
 	if err != nil {
 		fmt.Printf("Error running template: %s\n", err)
