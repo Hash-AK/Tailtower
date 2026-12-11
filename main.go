@@ -116,5 +116,8 @@ func main() {
 	http.HandleFunc("/static/styles.css", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFile(w, r, "./web/styles.css")
 	})
+	http.HandleFunc("/static/scripts.js", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFile(w, r, "./web/scripts.js")
+	})
 	http.ListenAndServe("localhost:8080", nil)
 }

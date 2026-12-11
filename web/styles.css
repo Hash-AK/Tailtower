@@ -5,10 +5,11 @@
     --warn: #f9e2af;
     --ok: #a6e3a1;
     --hover:#6c7086;
+    --border:#11111b;
  }
 th,td {
     border: 1px solid;
-    border-color:#11111b;
+    border-color: var(--border);
 }
 th {
     background-color: #585b70;
@@ -33,3 +34,7 @@ header {
 .td-keyExpiryDisabled{
     color:var(--ok);
 }
+.td-addresses{
+    font-family: monospace;
+}
+

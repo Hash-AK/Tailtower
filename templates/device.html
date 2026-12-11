@@ -3,10 +3,13 @@
     <meta charset='utf-8'>
     <title>Devices list - Tailtower</title>
     <link rel="stylesheet" href="static/styles.css">
+    <script src="static/scripts.js"></script>
 </head>
 <body>
     <header>
-        <h1>Devices on the TailNet</h1>
+        <div calss="header-bar">
+        <h1>{{ len .Devices }} Devices on the TailNet</h1>
+        </div>
     </header>
     <main>
         <table>
@@ -22,7 +25,7 @@
             {{if .ConnectedToControl}} <td class="td-hostname">{{.Hostname}} <span class="activity-badge">•</span></a></td> {{else}}  <td class="td-hostname">{{.Hostname}}</td> {{end}}
             <td>{{.OS}}</td>
             {{if .ConnectedToControl}} <td>Right Now</td> {{else}} <td title="{{LocalTime .LastSeen}}">{{formatTimePast .LastSeen}}</td> {{end}}
-            {{if .Addresses}}<td>{{index .Addresses 0}}</td> {{else}} <td>No address available</td> {{end}}
+            {{if .Addresses}}<td class="td-addresses" id="{{.NodeID}}-ip" onclick="copyAddress(this.id)">{{index .Addresses 0}}</td> {{else}} <td>No address available</td> {{end}}
             {{if .KeyExpiryDisabled}}<td class="td-keyExpiryDisabled">Never (disabled)</td> {{else}} <td>{{LocalTime .Expires}}</td>
             {{end}}
         </tr>
